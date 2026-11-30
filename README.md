@@ -57,10 +57,38 @@ git -C "$HOME\.gemini\config\plugins\personal-toolkit" pull
 
 ## 3. Yêu cầu runtime trên máy mới
 
-- **Cho `rea` (`reverse-engineer-anything`):** Cần Node.js `22.x (>=22.23.4)`, `24.x (>=24.22.1)` hoặc `>=26.12.1` kèm `npm`.
-- **Cho `spec-kit` (`speckit-*`):** Trong từng dự án mới muốn dùng Spec-Driven Development, khởi tạo thư mục `.specify/` bằng:
+### Cho `rea` (`/rea`, `/reverse-engineer-anything`)
+- **Bắt buộc:** Node.js `22.x (>=22.23.4)`, `24.x (>=24.22.1)` hoặc `>=26.12.1` kèm `npm` (nếu máy chưa có Node.js thì `npx -y rea-agents@6.10.1 mcp` trong `mcp_config.json` của plugin sẽ không chạy được).
+- **Cài nhanh trên Windows (PowerShell 7):**
   ```powershell
-  uv tool install specify-cli
-  specify init --here --integration agy --script py
+  winget install -e --id OpenJS.NodeJS.LTS
   ```
-- **Tránh trùng lặp:** Trên máy nào đã cài riêng plugin `ponytail`, `superpowers` hoặc cấu hình `rea` trong `~/.gemini/config/mcp_config.json`, nên tắt/gỡ bản cài rời trước khi bật `personal-toolkit` để tránh trùng lặp.
+  Mở lại PowerShell 7 mới rồi cài CLI (tùy chọn nhưng khuyên dùng để ổn định):
+  ```powershell
+  npm install --global rea-agents
+  rea doctor --client antigravity --json
+  ```
+- **Nếu cần phân tích Android APK** (cần thêm Full JDK 17+, `jadx-headless-mcp 0.8.0`, và `apktool`):
+  ```powershell
+  winget install -e --id EclipseAdoptium.Temurin.21.JDK
+  winget install -e --id pwnsdx.apktool
+  ```
+  Tải `jadx-headless-mcp-0.8.0-all.jar` và gán `REA_JADX_MCP_JAR`:
+  ```powershell
+  $jar = Join-Path $HOME '.local\share\rea\android\jadx-headless-mcp-0.8.0-all.jar'
+  New-Item -ItemType Directory -Force (Split-Path $jar) | Out-Null
+  Invoke-WebRequest -Uri 'https://github.com/1013503897/jadx-headless-mcp/releases/download/v0.8.0/jadx-headless-mcp-0.8.0-all.jar' -OutFile $jar
+  if ((Get-FileHash -Algorithm SHA256 $jar).Hash.ToLowerInvariant() -ne '4b9a01c23845c123c217840182d2b5f2c26a7ca20dec3d08810b310fc80a2372') { throw 'JADX JAR SHA-256 mismatch' }
+  [Environment]::SetEnvironmentVariable('REA_JADX_MCP_JAR', $jar, 'User')
+  ```
+  Sau đó khởi động lại Antigravity.
+
+### Cho `spec-kit` (`/speckit`, `/speckit-*`)
+Trong từng dự án mới muốn dùng Spec-Driven Development, khởi tạo thư mục `.specify/` bằng:
+```powershell
+uv tool install specify-cli
+specify init --here --integration agy --script py
+```
+
+### Tránh trùng lặp
+Trên máy nào đã cài riêng plugin `ponytail`, `superpowers` hoặc cấu hình `rea` trong `~/.gemini/config/mcp_config.json`, nên tắt/gỡ bản cài rời trước khi bật `personal-toolkit` để tránh trùng lặp.
